@@ -39,8 +39,8 @@ try {
   assert.equal(page.headers.get("strict-transport-security"), "max-age=31536000");
   assert.equal(page.headers.get("x-powered-by"), null);
   assert.match(page.headers.get("cache-control"), /no-store/);
-  assert.ok(html.includes("30th Oct, 2026"));
-  assert.ok(html.includes('name="website"'));
+  for (const label of ["The body collection", "Honey Milk", "Baked Vanilla", "Rejuvenating Body Oil", "₺399", "₺255", "Add to bag"]) assert.ok(html.includes(label), label);
+  assert.doesNotMatch(html, /coming soon|join the waitlist|30th Oct, 2026/i);
   assert.ok(html.includes("https://fonts.googleapis.com/css2?family=DM+Sans"), "Brand font stylesheet must survive production bundling");
   assert.ok(html.includes("family=Playfair+Display"));
   assert.ok(html.includes("family=Parisienne"));
@@ -86,7 +86,7 @@ try {
   assert.match(image.headers.get("content-type"), /image\/webp/);
   await image.body.cancel();
   assert.equal((await fetch(`${origin}/_next/image?url=https%3A%2F%2Fexample.com%2Fimage.png&w=640&q=75`)).status, 400);
-  console.log("PASS: production HTTP headers, fresh CSP nonces on every rendered script, compiled Tailwind 4/brand styles, no-store HTML, preserved date/form, blocked unsafe submissions, local image optimization, and blocked remote image sources. No real signup sent.");
+  console.log("PASS: production HTTP headers, fresh CSP nonces on every rendered script, compiled Tailwind 4/brand styles, no-store HTML, launch catalog and prices, blocked unsafe submissions, local image optimization, and blocked remote image sources. No real signup sent.");
 } finally {
   const stopped = once(child, "exit").catch(() => {});
   child.kill();

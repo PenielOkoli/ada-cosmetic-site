@@ -1,10 +1,8 @@
 # GARDIN Cosmetics
 
-Responsive pre-launch site built with Next.js 16 App Router, React 19, TypeScript,
-and Tailwind CSS 4. It retains the green/pink design, local campaign media, looping
-video, and 30 October 2026 pre-launch countdown. There is no cart or payment
-integration yet. Waitlist details are forwarded server-side to the existing
-Formspree endpoint.
+GARDIN’s three-product body care storefront runs on Next.js. The bag keeps product selections on the customer’s device. Each checkout link opens the matching listing or a merchant-generated Shopier product selection. Customers add their quantities on Shopier, where stock, shipping and payment are handled.
+
+Update `src/lib/catalog.ts` when Shopier listing prices or IDs change. Multi-product links are generated under Products for Sale, Bulk Operations, Share Products.
 
 ## Local development
 
