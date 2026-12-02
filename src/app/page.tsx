@@ -121,7 +121,7 @@ export default function Home() {
     <a className="skip" href="#collection">Skip to products</a>
     <header id="top">
       <nav aria-label="Main navigation">
-        <a className="nav-shop" href="#collection">Shop body care</a>
+        <a className="nav-shop" href="#collection">Shop<span className="nav-qualifier">&nbsp;body care</span></a>
         <a href="#top" aria-label="GARDIN Cosmetics home"><Brand /></a>
         <button className="bag-trigger" onClick={() => bag.current?.showModal()} aria-haspopup="dialog">
           <svg width="18" height="20" viewBox="0 0 20 22" fill="none" aria-hidden="true"><path d="M3 7h14l1 13H2L3 7Zm3 0V5a4 4 0 0 1 8 0v2" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round"/></svg>

@@ -163,6 +163,8 @@ dialog {overflow:auto;overscroll-behavior:contain}
 }
 @media (max-width:480px) {
   nav {height:4.1rem}
+  .nav-qualifier {display:none}
+  .wordmark {font-size:1.35rem}
   .campaign-art::after {content:"";position:absolute;inset:55% 0 0;background:linear-gradient(0deg,var(--forest),transparent)}
   .campaign-copy {margin-top:-2rem;padding-top:0}
   .collection-heading span {font-size:.8rem}
