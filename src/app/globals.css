@@ -35,8 +35,6 @@ h1 em {color:var(--pink);font-weight:500}
 .shop-button,.checkout,.product-action {display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.8rem 1.5rem;font-weight:600;transition:background .15s}
 .shop-button {border-radius:2px;background:var(--pink);color:var(--forest)}
 .shop-button:hover {background:#ffc5d4}
-.campaign-photo {position:relative;min-height:16rem;aspect-ratio:1.65}
-.campaign-photo img {object-fit:cover;object-position:50% 37%}
 .collection {max-width:100rem;margin:auto;padding:clamp(2.5rem,5vw,5rem) var(--edge) clamp(4rem,7vw,7rem)}
 .collection-heading,.bag-heading,.subtotal {display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
 .collection-heading {padding-bottom:1.2rem;border-bottom:1px solid #c8cbbf;margin-bottom:1.5rem}
@@ -74,17 +72,122 @@ body:has(dialog[open]) {overflow:hidden}
 .handoff {margin:0 0 1rem}
 .continue {display:block;margin:.55rem auto 0;min-height:44px}
 .empty {margin:2rem 0}
+/* The campaign photograph has its own crop at each reading width. */
+:root {
+  --edge:clamp(1.1rem,4.4vw,5.5rem);
+  --line:#d9d6c7;
+}
+.nav-shop {justify-self:start;display:inline-flex;align-items:center;min-height:44px}
+header {background:#fffcf5f7}
+nav {max-width:104rem;margin-inline:auto}
+.campaign {
+  position:relative;isolation:isolate;overflow:hidden;display:grid;
+  grid-template-columns:minmax(0,1fr);background:var(--forest);
+}
+.campaign-art {position:relative;min-width:0;height:clamp(17rem,76vw,31rem);overflow:hidden}
+.campaign-art img {object-fit:cover;object-position:50% 27%}
+.campaign-copy {position:relative;z-index:1;min-width:0;padding:1.9rem var(--edge) 2.3rem}
+.kicker {display:flex;align-items:center;gap:.75rem;margin:0 0 .85rem}
+.kicker::before {content:"";width:2rem;height:1px;background:currentColor}
+h1 {font-size:clamp(2.5rem,10.3vw,5rem);line-height:1.04;letter-spacing:-.055em}
+.intro {max-width:36ch;margin:1.1rem 0 1.4rem}
+.shop-button {border-radius:999px;padding-inline:1.45rem}
+.collection {max-width:104rem;padding-block:clamp(3.2rem,7vw,7rem)}
+.collection-heading {align-items:flex-end;border-color:var(--line);margin-bottom:clamp(1.1rem,2.5vw,2.5rem)}
+.collection-heading h2,.editorial h2 {font-size:clamp(2.15rem,5.3vw,5.25rem)}
+.collection-heading span {color:#555e55}
+.product-grid {grid-template-columns:minmax(0,1fr);gap:2.7rem}
+.product-photo {aspect-ratio:1.2;border-radius:clamp(.4rem,1.1vw,1.1rem);background:#eee4d8}
+.product-copy {width:100%;min-width:0;display:flex;flex:1;flex-direction:column;align-items:flex-start}
+.product-photo img {padding:clamp(1rem,3vw,3rem);transition:transform .55s cubic-bezier(.2,.75,.25,1)}
+.type {margin-top:1rem;font-size:.8rem;line-height:1.4}
+.description {line-height:1.55}
+.product-action {display:flex;justify-content:space-between;gap:1rem;width:100%;padding-inline:1.2rem;border-radius:999px}
+.product-action span[aria-hidden] {font-size:1.35rem;line-height:1}
+.shop-button,.product-action,.checkout,.film-control {transition:background .2s,color .2s,transform .2s}
+.shop-button:active,.product-action:active,.checkout:active,.film-control:active {transform:scale(.98)}
+.editorial {padding:clamp(2.6rem,6vw,5rem) var(--edge);background:#f4e4e3;color:var(--forest)}
+.editorial-heading,.editorial-spread {max-width:90rem;margin-inline:auto}
+.editorial-heading {margin-bottom:clamp(1.1rem,2.8vw,2.6rem)}
+.editorial-spread {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);gap:clamp(.55rem,2.4vw,2.4rem);align-items:start}
+.solo-portrait,.film-tile {position:relative;isolation:isolate;overflow:hidden}
+.solo-portrait {aspect-ratio:4/5;border-radius:45% 45% .3rem .3rem}
+.solo-portrait img {object-fit:cover;object-position:50% 22%}
+.film-tile {aspect-ratio:108/169;margin:clamp(1.5rem,4.5vw,4.5rem) 0 0;background:#4b382a;border-radius:.4rem}
+.film-tile video {display:block;width:100%;height:100%;object-fit:cover}
+.film-control {position:absolute;bottom:.65rem;left:.6rem;border:1px solid #fffcf56b;border-radius:999px;padding:.55rem .75rem;display:flex;align-items:center;gap:.5rem;background:#17251eef;color:white;min-height:44px;font-size:.85rem}
+.film-control span {font-size:1rem}
+footer {border-top:0}
+dialog {overflow:auto;overscroll-behavior:contain}
+.bag-inner {padding-bottom:max(1.5rem,env(safe-area-inset-bottom));min-height:100%}
+.remove {min-height:44px}
+@media (hover:hover) and (pointer:fine) {
+  article:hover .product-photo img {transform:scale(1.055)}
+  .shop-button:hover,.film-control:hover {transform:translateY(-2px)}
+}
+@media (min-width:600px) and (max-width:999px) {
+  .product-grid {gap:1.6rem}
+  .product-grid article {display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(1.6rem,4vw,3rem);border-bottom:1px solid var(--line);padding-bottom:1.6rem}
+  .product-photo {aspect-ratio:1.19}
+  .product-copy .type {margin-top:0}
+  .product-action {width:auto;min-width:11rem}
+}
 @media (min-width:760px) {
-  .campaign {grid-template-columns:51fr 49fr}
-  .campaign-photo {min-height:clamp(27rem,40vw,41rem);aspect-ratio:auto}
-  .product-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .campaign {grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);align-items:center;min-height:clamp(30rem,44vw,44rem);padding:clamp(1.7rem,3vw,3.3rem) var(--edge);gap:clamp(1.5rem,4vw,5rem)}
+  .campaign-copy {grid-row:1;grid-column:1;padding:2.3rem 0;max-width:44rem;justify-self:end;width:100%}
+  .campaign-art {grid-row:1;grid-column:2;width:100%;max-width:45rem;height:clamp(25rem,37vw,39rem);border-radius:48% 48% .5rem .5rem;box-shadow:.45rem .45rem 0 #eac3bd}
+  .campaign-art img {object-position:50% 33%}
+  h1 {font-size:clamp(2.75rem,5.3vw,6.35rem)}
+  .intro {font-size:clamp(1rem,1.4vw,1.2rem)}
+  .editorial-spread {grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;max-width:82rem}
+  .solo-portrait {aspect-ratio:1.02}
+  .film-tile {margin:0;max-height:36rem;justify-self:center;width:100%;max-width:23rem}
+}
+@media (min-width:1000px) {
+  .product-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.4rem,2.6vw,3.2rem)}
+  .product-photo {aspect-ratio:1.03}
+}
+@media (max-width:599px) {
+  dialog {inset:auto 0 0;margin:0;width:100%;height:auto;max-height:90dvh;border-radius:1.25rem 1.25rem 0 0}
+  .bag-inner {min-height:0;padding-top:1rem}
+  .bag-inner::before {content:"";display:block;width:2.4rem;height:.25rem;background:#c8c8b8;border-radius:99px;margin:0 auto .7rem}
+  .collection-heading {align-items:center}
+  .product-grid article {border-bottom:1px solid var(--line);padding-bottom:1.7rem}
+  .bag-heading h2 {font-size:2rem}
+}
+@media (min-width:481px) and (max-width:759px) {
+  .campaign {grid-template-columns:minmax(0,1fr) minmax(0,.86fr);align-items:stretch}
+  .campaign-copy {grid-column:1;grid-row:1}
+  .campaign-art {grid-column:2;grid-row:1;height:auto;min-height:23rem}
+  h1 {font-size:clamp(2.2rem,6.3vw,3rem)}
 }
 @media (max-width:480px) {
-  nav {height:4.2rem}
-  .nav-shop,.bag-trigger {font-size:.8rem}
-  .wordmark {font-size:1.28rem}
-  .campaign-photo {aspect-ratio:1.6}
+  nav {height:4.1rem}
+  .nav-qualifier {display:none}
+  .wordmark {font-size:1.35rem}
+  .campaign-art::after {content:"";position:absolute;inset:55% 0 0;background:linear-gradient(0deg,var(--forest),transparent)}
+  .campaign-copy {margin-top:-2rem;padding-top:0}
+  .collection-heading span {font-size:.8rem}
 }
+@media (prefers-reduced-motion:no-preference) {
+  .campaign-copy > * {animation:rise-in .65s cubic-bezier(.2,.72,.26,1) backwards}
+  .campaign-copy h1 {animation-delay:70ms}
+  .campaign-copy .intro {animation-delay:130ms}
+  .campaign-copy .shop-button {animation-delay:180ms}
+  .campaign-art img {animation:portrait-settle 1s ease-out both}
+  article.entered {animation:rise-in .5s ease-out backwards}
+  dialog[open] {animation:bag-in .24s ease-out}
+  dialog[open]::backdrop {animation:backdrop-in .22s ease-out}
+  @keyframes rise-in {from {opacity:.2;transform:translateY(.65rem)}}
+  @keyframes portrait-settle {from {transform:scale(1.035)}}
+  @keyframes bag-in {from {opacity:.6;transform:translateX(1.5rem)}}
+  @keyframes backdrop-in {from {opacity:0}}
+}
+@media (max-width:599px) and (prefers-reduced-motion:no-preference) {
+  dialog[open] {animation:sheet-in .26s cubic-bezier(.2,.72,.26,1)}
+  @keyframes sheet-in {from {opacity:.6;transform:translateY(1.9rem)}}
+}
+
 @media (prefers-reduced-motion:reduce) {
   html {scroll-behavior:auto}
   *,*::before,*::after {transition:none!important;animation:none!important}
