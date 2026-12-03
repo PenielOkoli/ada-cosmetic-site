@@ -37,7 +37,7 @@ function Campaign() {
   return <section className="campaign" aria-labelledby="campaign-title">
     <CampaignFilm />
     <div className="campaign-art">
-      <Image src="/images/gardin-portrait-duo-clean.png" alt="Two smiling models from GARDIN’s body care campaign" fill sizes="(min-width:760px) 35vw, (min-width:600px) 38vw, 68vw" priority />
+      <Image src="/images/gardin-portrait-duo-clean.png" alt="Two smiling models from GARDIN’s body care campaign" fill sizes="(min-width:600px) 48vw, 100vw" priority />
     </div>
     <div className="campaign-copy">
       <p className="kicker">Gourmand body care</p>
@@ -50,50 +50,32 @@ function Campaign() {
 
 function CampaignFilm() {
   const player = useRef<HTMLVideoElement>(null);
-  const wantsPlayback = useRef<boolean | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const [failed, setFailed] = useState(false);
-
   useEffect(() => {
     const video = player.current;
     if (!video || !("IntersectionObserver" in window)) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let inView = false;
     const update = () => {
-      if (inView && !document.hidden && (wantsPlayback.current ?? !motion.matches)) {
+      if (inView && !document.hidden && !motion.matches) {
         void video.play().catch(() => {});
       } else {
         video.pause();
       }
     };
-    const onPreferenceChange = () => { wantsPlayback.current = null; update(); };
     const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); }, { threshold: 0.01 });
     observer.observe(video);
     document.addEventListener("visibilitychange", update);
-    motion.addEventListener("change", onPreferenceChange);
+    motion.addEventListener("change", update);
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", update);
-      motion.removeEventListener("change", onPreferenceChange);
+      motion.removeEventListener("change", update);
       video.pause();
     };
   }, []);
 
-  return <>
-    <video className="hero-film" ref={player} muted playsInline loop preload="metadata" poster="/images/campaign-film.webp"
-      src="/videos/gardin-campaign.mp4" aria-label="GARDIN campaign film with whipped butter, vanilla and luminous skin"
-      onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)} />
-    {!failed &&
-      <button className="film-control" type="button" onClick={() => {
-        const video = player.current;
-        if (!video) return;
-        wantsPlayback.current = video.paused;
-        if (video.paused) void video.play().catch(() => {});
-        else video.pause();
-      }}>
-        <span aria-hidden="true">{playing ? "Ⅱ" : "▷"}</span>{playing ? "Pause film" : "Play film"}
-      </button>}
-  </>;
+  return <video className="hero-film" ref={player} muted playsInline loop preload="metadata" poster="/images/campaign-film.webp"
+    src="/videos/gardin-campaign.mp4" aria-hidden="true" />;
 }
 
 
