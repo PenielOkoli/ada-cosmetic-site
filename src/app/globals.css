@@ -87,8 +87,9 @@ nav {max-width:104rem;margin-inline:auto}
 .hero-film {z-index:-2;object-fit:cover;object-position:50% 44%}
 .campaign::before {content:"";z-index:-1;background:linear-gradient(105deg,rgba(12,32,25,.78) 0%,rgba(14,34,26,.58) 44%,rgba(14,34,26,.12) 85%)}
 .campaign-copy {position:relative;min-width:0;padding:0}
-.campaign-art {position:relative;aspect-ratio:1191/1320;align-self:center;justify-self:end;width:min(100%,32rem)}
-.campaign-art img,.solo-portrait img {object-fit:contain}
+.campaign-art {position:relative;align-self:stretch;min-width:0;overflow:hidden}
+.campaign-art img {object-fit:cover;object-position:50% 35%}
+.solo-portrait img {object-fit:contain}
 .kicker {display:flex;align-items:center;gap:.75rem;margin:0 0 .85rem}
 .kicker::before {content:"";width:2rem;height:1px;background:currentColor}
 h1 {font-size:clamp(2.5rem,10.3vw,5rem);line-height:1.04;letter-spacing:-.055em}
@@ -106,26 +107,24 @@ h1 {font-size:clamp(2.5rem,10.3vw,5rem);line-height:1.04;letter-spacing:-.055em}
 .description {line-height:1.55}
 .product-action {display:flex;justify-content:space-between;gap:1rem;width:100%;padding-inline:1.2rem;border-radius:999px}
 .product-action span[aria-hidden] {font-size:1.35rem;line-height:1}
-.shop-button,.product-action,.checkout,.film-control {transition:background .2s,color .2s,transform .2s}
-.shop-button:active,.product-action:active,.checkout:active,.film-control:active {transform:scale(.98)}
+.shop-button,.product-action,.checkout {transition:background .2s,color .2s,transform .2s}
+.shop-button:active,.product-action:active,.checkout:active {transform:scale(.98)}
 .editorial {padding:clamp(2.6rem,6vw,5rem) var(--edge);background:#f4e4e3;color:var(--forest)}
 .editorial-spread {max-width:76rem;margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(2rem,8vw,9rem);align-items:center}
 .solo-portrait {position:relative;width:100%;aspect-ratio:1181/1331}
 .editorial-heading {max-width:28rem}
 .editorial-heading p {margin:1.3rem 0;max-width:32ch}
 .editorial-link {display:inline-flex;align-items:center;gap:.65rem;min-height:44px;border-bottom:1px solid currentColor}
-.film-control {position:absolute;z-index:1;bottom:.8rem;right:var(--edge);border:1px solid #fffcf58a;border-radius:999px;padding:.55rem .85rem;display:flex;align-items:center;gap:.5rem;background:#152a22db;color:white;min-height:44px;font-size:.85rem}
 .stock-note {position:absolute;bottom:.8rem;left:.8rem;background:var(--paper);color:var(--forest);padding:.3rem .8rem;font-size:.9rem;font-weight:600}
 .sold-out .product-photo img {filter:grayscale(.7) blur(2px);opacity:.6}
 .product-action:disabled,.checkout:disabled {cursor:default;background:#58655e}
-.film-control span {font-size:1rem}
 footer {border-top:0}
 dialog {overflow:auto;overscroll-behavior:contain}
 .bag-inner {padding-bottom:max(1.5rem,env(safe-area-inset-bottom));min-height:100%}
 .remove {min-height:44px}
 @media (hover:hover) and (pointer:fine) {
   article:hover .product-photo img {transform:scale(1.055)}
-  .shop-button:hover,.film-control:hover {transform:translateY(-2px)}
+  .shop-button:hover {transform:translateY(-2px)}
 }
 @media (min-width:600px) and (max-width:999px) {
   .product-grid {gap:1.6rem}
@@ -135,9 +134,9 @@ dialog {overflow:auto;overscroll-behavior:contain}
   .product-action {width:auto;min-width:11rem}
 }
 @media (min-width:760px) {
-  .campaign {grid-template-columns:minmax(0,1fr) minmax(0,.85fr);align-items:center;min-height:clamp(32rem,43vw,45rem);padding:clamp(2rem,4vw,4.5rem) max(var(--edge),calc((100vw - 90rem)/2)) 4.25rem;gap:clamp(2rem,7vw,8rem)}
-  .campaign-copy {grid-area:1/1;max-width:46rem}
-  .campaign-art {grid-area:1/2;width:min(100%,35vw,32rem)}
+  .campaign {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:clamp(30rem,44vw,49rem)}
+  .campaign-copy {grid-area:1/1;align-self:center;padding:clamp(3rem,6vw,6rem) var(--edge) clamp(3rem,6vw,6rem) max(var(--edge),calc((100vw - 94rem)/2))}
+  .campaign-art {grid-area:1/2}
   h1 {font-size:clamp(2.75rem,5.3vw,6.35rem)}
   .intro {font-size:clamp(1rem,1.4vw,1.2rem)}
 
@@ -155,15 +154,14 @@ dialog {overflow:auto;overscroll-behavior:contain}
   .bag-heading h2 {font-size:2rem}
 }
 @media (min-width:600px) and (max-width:759px) {
-  .campaign {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:1.4rem;padding:3.25rem var(--edge) 4.25rem}
-  .campaign-copy {grid-area:1/1}
+  .campaign {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:25rem}
+  .campaign-copy {grid-area:1/1;padding:2.5rem var(--edge)}
   .campaign-art {grid-area:1/2}
   h1 {font-size:clamp(2.5rem,6.4vw,3rem)}
 }
 @media (max-width:599px) {
-  .campaign {padding:2.2rem var(--edge) 4.25rem;row-gap:1.75rem}
-  .campaign-copy {grid-row:1}
-  .campaign-art {grid-row:2;width:68%;max-width:20rem}
+  .campaign-copy {grid-row:1;padding:2.6rem var(--edge)}
+  .campaign-art {grid-row:2;width:100%;aspect-ratio:1191/1320}
   .campaign::before {background:linear-gradient(155deg,rgba(12,30,23,.81),rgba(12,30,23,.52) 44%,rgba(12,30,23,.12))}
   .editorial-spread {grid-template-columns:minmax(0,1fr);gap:1.4rem}
   .solo-portrait {width:90%}
