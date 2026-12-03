@@ -72,7 +72,6 @@ body:has(dialog[open]) {overflow:hidden}
 .handoff {margin:0 0 1rem}
 .continue {display:block;margin:.55rem auto 0;min-height:44px}
 .empty {margin:2rem 0}
-/* The campaign photograph has its own crop at each reading width. */
 :root {
   --edge:clamp(1.1rem,4.4vw,5.5rem);
   --line:#d9d6c7;
@@ -84,9 +83,12 @@ nav {max-width:104rem;margin-inline:auto}
   position:relative;isolation:isolate;overflow:hidden;display:grid;
   grid-template-columns:minmax(0,1fr);background:var(--forest);
 }
-.campaign-art {position:relative;min-width:0;height:clamp(17rem,76vw,31rem);overflow:hidden}
-.campaign-art img {object-fit:cover;object-position:50% 27%}
-.campaign-copy {position:relative;z-index:1;min-width:0;padding:1.9rem var(--edge) 2.3rem}
+.hero-film,.campaign::before {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-film {z-index:-2;object-fit:cover;object-position:50% 44%}
+.campaign::before {content:"";z-index:-1;background:linear-gradient(105deg,rgba(12,32,25,.78) 0%,rgba(14,34,26,.58) 44%,rgba(14,34,26,.12) 85%)}
+.campaign-copy {position:relative;min-width:0;padding:0}
+.campaign-art {position:relative;aspect-ratio:1191/1320;align-self:center;justify-self:end;width:min(100%,32rem)}
+.campaign-art img,.solo-portrait img {object-fit:contain}
 .kicker {display:flex;align-items:center;gap:.75rem;margin:0 0 .85rem}
 .kicker::before {content:"";width:2rem;height:1px;background:currentColor}
 h1 {font-size:clamp(2.5rem,10.3vw,5rem);line-height:1.04;letter-spacing:-.055em}
@@ -97,7 +99,7 @@ h1 {font-size:clamp(2.5rem,10.3vw,5rem);line-height:1.04;letter-spacing:-.055em}
 .collection-heading h2,.editorial h2 {font-size:clamp(2.15rem,5.3vw,5.25rem)}
 .collection-heading span {color:#555e55}
 .product-grid {grid-template-columns:minmax(0,1fr);gap:2.7rem}
-.product-photo {aspect-ratio:1.2;border-radius:clamp(.4rem,1.1vw,1.1rem);background:#eee4d8}
+.product-photo {aspect-ratio:1.2;background:#eee4d8}
 .product-copy {width:100%;min-width:0;display:flex;flex:1;flex-direction:column;align-items:flex-start}
 .product-photo img {padding:clamp(1rem,3vw,3rem);transition:transform .55s cubic-bezier(.2,.75,.25,1)}
 .type {margin-top:1rem;font-size:.8rem;line-height:1.4}
@@ -107,15 +109,15 @@ h1 {font-size:clamp(2.5rem,10.3vw,5rem);line-height:1.04;letter-spacing:-.055em}
 .shop-button,.product-action,.checkout,.film-control {transition:background .2s,color .2s,transform .2s}
 .shop-button:active,.product-action:active,.checkout:active,.film-control:active {transform:scale(.98)}
 .editorial {padding:clamp(2.6rem,6vw,5rem) var(--edge);background:#f4e4e3;color:var(--forest)}
-.editorial-heading,.editorial-spread {max-width:90rem;margin-inline:auto}
-.editorial-heading {margin-bottom:clamp(1.1rem,2.8vw,2.6rem)}
-.editorial-spread {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);gap:clamp(.55rem,2.4vw,2.4rem);align-items:start}
-.solo-portrait,.film-tile {position:relative;isolation:isolate;overflow:hidden}
-.solo-portrait {aspect-ratio:4/5;border-radius:45% 45% .3rem .3rem}
-.solo-portrait img {object-fit:cover;object-position:50% 22%}
-.film-tile {aspect-ratio:108/169;margin:clamp(1.5rem,4.5vw,4.5rem) 0 0;background:#4b382a;border-radius:.4rem}
-.film-tile video {display:block;width:100%;height:100%;object-fit:cover}
-.film-control {position:absolute;bottom:.65rem;left:.6rem;border:1px solid #fffcf56b;border-radius:999px;padding:.55rem .75rem;display:flex;align-items:center;gap:.5rem;background:#17251eef;color:white;min-height:44px;font-size:.85rem}
+.editorial-spread {max-width:76rem;margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(2rem,8vw,9rem);align-items:center}
+.solo-portrait {position:relative;width:100%;aspect-ratio:1181/1331}
+.editorial-heading {max-width:28rem}
+.editorial-heading p {margin:1.3rem 0;max-width:32ch}
+.editorial-link {display:inline-flex;align-items:center;gap:.65rem;min-height:44px;border-bottom:1px solid currentColor}
+.film-control {position:absolute;z-index:1;bottom:.8rem;right:var(--edge);border:1px solid #fffcf58a;border-radius:999px;padding:.55rem .85rem;display:flex;align-items:center;gap:.5rem;background:#152a22db;color:white;min-height:44px;font-size:.85rem}
+.stock-note {position:absolute;bottom:.8rem;left:.8rem;background:var(--paper);color:var(--forest);padding:.3rem .8rem;font-size:.9rem;font-weight:600}
+.sold-out .product-photo img {filter:grayscale(.7) blur(2px);opacity:.6}
+.product-action:disabled,.checkout:disabled {cursor:default;background:#58655e}
 .film-control span {font-size:1rem}
 footer {border-top:0}
 dialog {overflow:auto;overscroll-behavior:contain}
@@ -133,15 +135,12 @@ dialog {overflow:auto;overscroll-behavior:contain}
   .product-action {width:auto;min-width:11rem}
 }
 @media (min-width:760px) {
-  .campaign {grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);align-items:center;min-height:clamp(30rem,44vw,44rem);padding:clamp(1.7rem,3vw,3.3rem) var(--edge);gap:clamp(1.5rem,4vw,5rem)}
-  .campaign-copy {grid-row:1;grid-column:1;padding:2.3rem 0;max-width:44rem;justify-self:end;width:100%}
-  .campaign-art {grid-row:1;grid-column:2;width:100%;max-width:45rem;height:clamp(25rem,37vw,39rem);border-radius:48% 48% .5rem .5rem;box-shadow:.45rem .45rem 0 #eac3bd}
-  .campaign-art img {object-position:50% 33%}
+  .campaign {grid-template-columns:minmax(0,1fr) minmax(0,.85fr);align-items:center;min-height:clamp(32rem,43vw,45rem);padding:clamp(2rem,4vw,4.5rem) max(var(--edge),calc((100vw - 90rem)/2)) 4.25rem;gap:clamp(2rem,7vw,8rem)}
+  .campaign-copy {grid-area:1/1;max-width:46rem}
+  .campaign-art {grid-area:1/2;width:min(100%,35vw,32rem)}
   h1 {font-size:clamp(2.75rem,5.3vw,6.35rem)}
   .intro {font-size:clamp(1rem,1.4vw,1.2rem)}
-  .editorial-spread {grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;max-width:82rem}
-  .solo-portrait {aspect-ratio:1.02}
-  .film-tile {margin:0;max-height:36rem;justify-self:center;width:100%;max-width:23rem}
+
 }
 @media (min-width:1000px) {
   .product-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.4rem,2.6vw,3.2rem)}
@@ -155,18 +154,24 @@ dialog {overflow:auto;overscroll-behavior:contain}
   .product-grid article {border-bottom:1px solid var(--line);padding-bottom:1.7rem}
   .bag-heading h2 {font-size:2rem}
 }
-@media (min-width:481px) and (max-width:759px) {
-  .campaign {grid-template-columns:minmax(0,1fr) minmax(0,.86fr);align-items:stretch}
-  .campaign-copy {grid-column:1;grid-row:1}
-  .campaign-art {grid-column:2;grid-row:1;height:auto;min-height:23rem}
-  h1 {font-size:clamp(2.2rem,6.3vw,3rem)}
+@media (min-width:600px) and (max-width:759px) {
+  .campaign {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:1.4rem;padding:3.25rem var(--edge) 4.25rem}
+  .campaign-copy {grid-area:1/1}
+  .campaign-art {grid-area:1/2}
+  h1 {font-size:clamp(2.5rem,6.4vw,3rem)}
+}
+@media (max-width:599px) {
+  .campaign {padding:2.2rem var(--edge) 4.25rem;row-gap:1.75rem}
+  .campaign-copy {grid-row:1}
+  .campaign-art {grid-row:2;width:68%;max-width:20rem}
+  .campaign::before {background:linear-gradient(155deg,rgba(12,30,23,.81),rgba(12,30,23,.52) 44%,rgba(12,30,23,.12))}
+  .editorial-spread {grid-template-columns:minmax(0,1fr);gap:1.4rem}
+  .solo-portrait {width:90%}
 }
 @media (max-width:480px) {
   nav {height:4.1rem}
   .nav-qualifier {display:none}
   .wordmark {font-size:1.35rem}
-  .campaign-art::after {content:"";position:absolute;inset:55% 0 0;background:linear-gradient(0deg,var(--forest),transparent)}
-  .campaign-copy {margin-top:-2rem;padding-top:0}
   .collection-heading span {font-size:.8rem}
 }
 @media (prefers-reduced-motion:no-preference) {
@@ -174,12 +179,10 @@ dialog {overflow:auto;overscroll-behavior:contain}
   .campaign-copy h1 {animation-delay:70ms}
   .campaign-copy .intro {animation-delay:130ms}
   .campaign-copy .shop-button {animation-delay:180ms}
-  .campaign-art img {animation:portrait-settle 1s ease-out both}
   article.entered {animation:rise-in .5s ease-out backwards}
   dialog[open] {animation:bag-in .24s ease-out}
   dialog[open]::backdrop {animation:backdrop-in .22s ease-out}
   @keyframes rise-in {from {opacity:.2;transform:translateY(.65rem)}}
-  @keyframes portrait-settle {from {transform:scale(1.035)}}
   @keyframes bag-in {from {opacity:.6;transform:translateX(1.5rem)}}
   @keyframes backdrop-in {from {opacity:0}}
 }

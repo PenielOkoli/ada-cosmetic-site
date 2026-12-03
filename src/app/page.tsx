@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { checkoutUrl, money, products } from "@/lib/catalog";
 
+import { availability, useInventory } from "@/lib/use-inventory";
+
 const storageKey = "gardin-bag-v1";
 const bagEvent = "gardin-bag-updated";
 let savedBag = "";
@@ -33,8 +35,9 @@ function Brand() {
 
 function Campaign() {
   return <section className="campaign" aria-labelledby="campaign-title">
+    <CampaignFilm />
     <div className="campaign-art">
-      <Image src="/images/gardin-portrait-duo-clean.png" alt="Two smiling models from GARDIN’s body care campaign" fill sizes="(min-width:760px) 53vw, 100vw" priority />
+      <Image src="/images/gardin-portrait-duo-clean.png" alt="Two smiling models from GARDIN’s body care campaign" fill sizes="(min-width:760px) 35vw, (min-width:600px) 38vw, 68vw" priority />
     </div>
     <div className="campaign-copy">
       <p className="kicker">Gourmand body care</p>
@@ -64,7 +67,7 @@ function CampaignFilm() {
       }
     };
     const onPreferenceChange = () => { wantsPlayback.current = null; update(); };
-    const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); }, { threshold: 0.3 });
+    const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); }, { threshold: 0.01 });
     observer.observe(video);
     document.addEventListener("visibilitychange", update);
     motion.addEventListener("change", onPreferenceChange);
@@ -76,11 +79,11 @@ function CampaignFilm() {
     };
   }, []);
 
-  return <figure className="film-tile">
-    <video ref={player} muted playsInline loop preload="none" poster="/images/campaign-film.webp"
+  return <>
+    <video className="hero-film" ref={player} muted playsInline loop preload="metadata" poster="/images/campaign-film.webp"
       src="/videos/gardin-campaign.mp4" aria-label="GARDIN campaign film with whipped butter, vanilla and luminous skin"
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)} />
-    {failed ? <figcaption className="film-control">Campaign film unavailable</figcaption> :
+    {!failed &&
       <button className="film-control" type="button" onClick={() => {
         const video = player.current;
         if (!video) return;
@@ -90,15 +93,17 @@ function CampaignFilm() {
       }}>
         <span aria-hidden="true">{playing ? "Ⅱ" : "▷"}</span>{playing ? "Pause film" : "Play film"}
       </button>}
-  </figure>;
+  </>;
 }
 
 
 export default function Home() {
   const saved = useSyncExternalStore(subscribeBag, readBag, () => "");
   const selected = products.filter(product => saved.split(",").includes(product.id));
-  const subtotal = selected.reduce((sum, product) => sum + product.price, 0);
-  const destination = checkoutUrl(selected.map(product => product.id));
+  const { snapshot, refresh } = useInventory();
+  const [checking, setChecking] = useState(false);
+  const soldOut = selected.some(item => availability(snapshot, item.id) === "sold-out");
+  const subtotal = selected.filter(item => availability(snapshot, item.id) !== "sold-out").reduce((sum, product) => sum + product.price, 0);
   const bag = useRef<HTMLDialogElement>(null);
   const [message, announce] = useState("");
 
@@ -137,28 +142,34 @@ export default function Home() {
         <div className="collection-heading"><h2 id="collection-title">The body collection</h2><span>3 products</span></div>
         <div className="product-grid">{products.map(product => {
           const inBag = selected.some(item => item.id === product.id);
-          return <article key={product.id}>
-            <div className="product-photo"><Image src={"/images/" + product.photo + ".webp"} alt={product.name + " " + product.kind} fill sizes="(min-width: 1000px) 30vw, (min-width: 600px) 39vw, 92vw" /></div>
+          const stock = availability(snapshot, product.id);
+          const unavailable = stock === "sold-out";
+          return <article key={product.id} className={unavailable ? "sold-out" : undefined}>
+            <div className="product-photo"><Image src={"/images/" + product.photo + ".webp"} alt={product.name + " " + product.kind} fill sizes="(min-width: 1000px) 30vw, (min-width: 600px) 39vw, 92vw" />{unavailable && <span className="stock-note">Back soon</span>}</div>
             <div className="product-copy">
             <p className="type">{product.kind}{product.size && " · " + product.size}</p>
             <h3>{product.name}</h3>
             <p className="price"><span>{money(product.price)}</span> <s aria-label={"Original price " + money(product.original)}>{money(product.original)}</s></p>
             <p className="description">{product.details}</p>
-            <button className="product-action" aria-label={(inBag ? "View bag for " : "Add to bag: ") + product.name + " " + product.kind} onClick={() => {
+            {stock === "unknown" ? <a className="product-action" href={checkoutUrl([product.id])}>Check availability on Shopier</a> :
+            <button className="product-action" disabled={unavailable || stock === "pending"} aria-label={unavailable ? product.name + " " + product.kind + " is sold out" : (inBag ? "View bag for " : "Add to bag: ") + product.name + " " + product.kind} onClick={() => {
               if (inBag) { bag.current?.showModal(); return; }
               changeBag(product.id, true);
               announce(product.name + " " + product.kind + " added to your bag.");
               bag.current?.showModal();
-            }}><span>{inBag ? "View bag" : "Add to bag"}</span><span aria-hidden="true">{inBag ? "✓" : "+"}</span></button>
+            }}><span>{unavailable ? "Sold out" : inBag ? "View bag" : "Add to bag"}</span>{!unavailable && <span aria-hidden="true">{inBag ? "✓" : "+"}</span>}</button>}
             </div>
           </article>;
         })}</div>
       </section>
       <section className="editorial" aria-labelledby="editorial-title">
-        <div className="editorial-heading"><h2 id="editorial-title">The GARDIN campaign</h2></div>
         <div className="editorial-spread">
-          <div className="solo-portrait"><Image src="/images/gardin-portrait-solo-clean.png" alt="GARDIN campaign portrait of a model in a white knit top" fill sizes="(min-width:600px) 55vw, 90vw" /></div>
-          <CampaignFilm />
+          <div className="solo-portrait"><Image src="/images/gardin-portrait-solo-clean.png" alt="GARDIN campaign portrait of a model in a white knit top" fill sizes="(min-width:760px) 40vw, 84vw" /></div>
+          <div className="editorial-heading">
+            <h2 id="editorial-title">The GARDIN campaign</h2>
+            <p>Soft skin, warm vanilla and a touch of golden shimmer.</p>
+            <a className="editorial-link" href="#collection">Explore the body collection <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
       </section>
     </main>
@@ -170,12 +181,21 @@ export default function Home() {
         {selected.length ? <>
           <ul>{selected.map(item => <li key={item.id}>
             <Image src={"/images/" + item.photo + ".webp"} alt="" width={76} height={76}/>
-            <div><strong>{item.name}</strong><p>{item.kind}</p><button className="remove" aria-label={"Remove " + item.name + " " + item.kind} onClick={() => changeBag(item.id, false)}>Remove</button></div>
+            <div><strong>{item.name}</strong><p>{item.kind}</p>{availability(snapshot, item.id) === "sold-out" && <p>Sold out · Back soon</p>}<button className="remove" aria-label={"Remove " + item.name + " " + item.kind} onClick={() => changeBag(item.id, false)}>Remove</button></div>
             <span>{money(item.price)}</span>
           </li>)}</ul>
           <p className="subtotal"><strong>Subtotal</strong><strong>{money(subtotal)}</strong></p>
           <p className="handoff">Subtotal is for one of each. On Shopier, add your quantities to the basket to see shipping and complete payment.</p>
-          <a className="checkout" href={destination}>Continue to Shopier</a>
+          {soldOut && <p className="handoff" role="status">Remove the sold-out item to continue.</p>}
+          <button className="checkout" disabled={soldOut || checking || snapshot.mode === "pending"} onClick={async () => {
+            setChecking(true);
+            try {
+              const current = await refresh();
+              const ids = readBag().split(",").filter(Boolean);
+              const url = checkoutUrl(ids);
+              if (url && !ids.some(id => availability(current, id) === "sold-out")) window.location.assign(url);
+            } finally { setChecking(false); }
+          }}>{checking ? "Checking availability…" : "Continue to Shopier"}</button>
         </> : <p className="empty">Your bag is empty.</p>}
         <button className="continue" onClick={() => {bag.current?.close();document.getElementById("collection")?.scrollIntoView();}}>Continue shopping</button>
       </div>
