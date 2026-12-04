@@ -1,6 +1,6 @@
 # Run in PowerShell on the GARDIN merchant's laptop. The access token is entered privately.
 [CmdletBinding()]
-param()
+param([switch]$Direct)
 
 $ErrorActionPreference = 'Stop'
 $store = 'https://www.gardincosmetics.com'
@@ -14,15 +14,43 @@ $events = [ordered]@{
     'order.created' = 'SHOPIER_ORDER_WEBHOOK_TOKEN'
 }
 
+function Invoke-VercelDirect($method, $path, $data = $null) {
+    $separator = if ($path.Contains('?')) { '&' } else { '?' }
+    $params = @{
+        Uri = "https://api.vercel.com${path}${separator}slug=$scope"
+        Method = $method
+        Headers = $vercelHeaders
+        TimeoutSec = 30
+        MaximumRedirection = 0
+        ErrorAction = 'Stop'
+    }
+    if ($null -ne $data) {
+        $params.Body = $data | ConvertTo-Json -Depth 5 -Compress
+        $params.ContentType = 'application/json'
+    }
+    try { Invoke-RestMethod @params }
+    catch {
+        $response = $_.Exception.Response
+        if ($null -eq $response) { throw "PowerShell could not reach api.vercel.com for $method $path. No HTTP response was received." }
+        throw "Vercel $method $path returned HTTP $([int]$response.StatusCode)."
+    }
+}
+
 function Vercel-Json($path) {
+    if ($Direct) { return Invoke-VercelDirect GET $path }
     $data = & vercel.cmd api $path --scope $scope
     if ($LASTEXITCODE -ne 0) { throw "Vercel could not read $path. Check the signed-in team." }
     return (($data -join [Environment]::NewLine) | ConvertFrom-Json)
 }
 
 function Save-ProductionSecret($key, $value) {
-    $body = @{ key = $key; value = $value; type = 'sensitive'; target = @('production') } | ConvertTo-Json -Compress
-    $body | & vercel.cmd api "/v10/projects/$projectId/env?upsert=true" -X POST --input - --silent --scope $scope
+    $body = @{ key = $key; value = $value; type = 'sensitive'; target = @('production') }
+    if ($Direct) {
+        $saved = Invoke-VercelDirect POST "/v10/projects/$projectId/env?upsert=true" $body
+        if ($saved.failed) { throw "Vercel reported a failure saving $key." }
+        return
+    }
+    $body | ConvertTo-Json -Compress | & vercel.cmd api "/v10/projects/$projectId/env?upsert=true" -X POST --input - --silent --scope $scope
     if ($LASTEXITCODE -ne 0) { throw "Vercel could not save $key." }
 }
 
@@ -49,7 +77,18 @@ function Get-Catalog {
     return $rows
 }
 
-if (-not (Get-Command vercel.cmd -ErrorAction SilentlyContinue)) { throw 'The signed-in Vercel CLI is required on this laptop.' }
+if ($Direct) {
+    $temporaryToken = Read-Host 'VERCEL: paste the temporary access token for the GARDIN team, then press Enter' -AsSecureString
+    try {
+        $value = [Net.NetworkCredential]::new('', $temporaryToken).Password.Trim()
+        if (-not $value -or $value -match '\s') { throw 'A Vercel access token is required.' }
+        $vercelHeaders = @{ Authorization = "Bearer $value" }
+    } finally {
+        $temporaryToken.Dispose()
+        $value = $null
+    }
+}
+if (-not $Direct -and -not (Get-Command vercel.cmd -ErrorAction SilentlyContinue)) { throw 'The signed-in Vercel CLI is required on this laptop.' }
 Write-Host 'Checking the GARDIN production project before requesting the Shopier key...'
 $info = Vercel-Json "/v9/projects/$project"
 if ($info.name -ne $project -or -not $info.id) { throw 'Could not confirm the GARDIN project.' }
@@ -94,8 +133,22 @@ try {
     }
     $release = Vercel-Json '/v13/deployments/www.gardincosmetics.com'
     if ($release.projectId -ne $projectId -or $release.target -ne 'production' -or -not $release.id) { throw 'Could not identify the active GARDIN production deployment.' }
-    & vercel.cmd redeploy $release.id --target production --scope $scope
-    if ($LASTEXITCODE -ne 0) { throw 'Vercel did not complete the production redeployment. The saved registrations can be reused.' }
+    if ($Direct) {
+        Write-Host 'Waiting for Vercel to publish the current GARDIN release with the new settings...'
+        $newRelease = Invoke-VercelDirect POST '/v13/deployments?forceNew=1' @{ name = $project; deploymentId = $release.id; target = 'production' }
+        if (-not $newRelease.id) { throw 'Vercel did not return a deployment ID.' }
+        $deadline = [DateTime]::UtcNow.AddMinutes(10)
+        do {
+            $status = Vercel-Json ("/v13/deployments/" + $newRelease.id)
+            if ($status.readyState -in @('ERROR', 'CANCELED')) { throw "Vercel deployment ended in $($status.readyState)." }
+            if ($status.readyState -eq 'READY' -and (Vercel-Json '/v13/deployments/www.gardincosmetics.com').id -eq $newRelease.id) { break }
+            if ([DateTime]::UtcNow -ge $deadline) { throw 'Vercel has not confirmed the new live deployment yet. Check the GARDIN deployment dashboard.' }
+            Start-Sleep -Seconds 5
+        } while ($true)
+    } else {
+        & vercel.cmd redeploy $release.id --target production --scope $scope
+        if ($LASTEXITCODE -ne 0) { throw 'Vercel did not complete the production redeployment. The saved registrations can be reused.' }
+    }
     foreach ($eventName in $knownTokens.Keys) {
         $bytes = [Text.Encoding]::UTF8.GetBytes('{}')
         $mac = [Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes($knownTokens[$eventName]))
@@ -125,4 +178,5 @@ try {
     $headers = $null
     $hook = $null
     $knownTokens.Clear()
+    $vercelHeaders = $null
 }
