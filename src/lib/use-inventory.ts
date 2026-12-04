@@ -23,20 +23,25 @@ export function useInventory() {
     return result;
   }, []);
 
-  useEffect(() => {
-    const update = () => { if (!document.hidden) void refresh(); };
-    update();
-    const timer = window.setInterval(update, 30000);
-    document.addEventListener("visibilitychange", update);
-    window.addEventListener("pageshow", update);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", update);
-      window.removeEventListener("pageshow", update);
-    };
+  const lastVisitCheck = useRef(0);
+  const checkOnVisit = useCallback(() => {
+    const now = Date.now();
+    if (document.hidden || now - lastVisitCheck.current < 10000) return;
+    lastVisitCheck.current = now;
+    void refresh();
   }, [refresh]);
 
-  return { snapshot, refresh };
+  useEffect(() => {
+    checkOnVisit();
+    document.addEventListener("visibilitychange", checkOnVisit);
+    window.addEventListener("pageshow", checkOnVisit);
+    return () => {
+      document.removeEventListener("visibilitychange", checkOnVisit);
+      window.removeEventListener("pageshow", checkOnVisit);
+    };
+  }, [checkOnVisit]);
+
+  return { snapshot, refresh, checkOnVisit };
 }
 
 export function availability(snapshot: Snapshot, id: string) {

@@ -104,7 +104,7 @@ export default function Home() {
   const selected = products.filter(product => quantities[product.id]);
   const count = selected.reduce((sum, p) => sum + quantities[p.id], 0);
   const [picks, setPicks] = useState<Record<string, number>>({});
-  const { snapshot, refresh } = useInventory();
+  const { snapshot, refresh, checkOnVisit } = useInventory();
   const [checking, setChecking] = useState(false);
   const exceedsStock = selected.some(item => quantities[item.id] > (stockLimit(snapshot, item.id) ?? Infinity));
   const subtotal = selected.reduce((sum, item) => sum + item.price * quantities[item.id], 0);
@@ -132,7 +132,7 @@ export default function Home() {
       <nav aria-label="Main navigation">
         <a className="nav-shop" href="#collection">Shop<span className="nav-qualifier">&nbsp;body care</span></a>
         <a href="#top" aria-label="GARDIN Cosmetics home"><Brand /></a>
-        <button className="bag-trigger" onClick={() => bag.current?.showModal()} aria-haspopup="dialog">
+        <button className="bag-trigger" onClick={() => { bag.current?.showModal(); checkOnVisit(); }} aria-haspopup="dialog">
           <svg width="18" height="20" viewBox="0 0 20 22" fill="none" aria-hidden="true"><path d="M3 7h14l1 13H2L3 7Zm3 0V5a4 4 0 0 1 8 0v2" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round"/></svg>
           Bag ({count})
         </button>
@@ -168,6 +168,7 @@ export default function Home() {
                     setPicks(previous => ({ ...previous, [product.id]: 1 }));
                   }
                   bag.current?.showModal();
+                  checkOnVisit();
                 }}><span>{unavailable ? "Sold out" : remaining === 0 ? "View bag" : "Add to bag"}</span>{!unavailable && <span aria-hidden="true">{remaining === 0 ? "✓" : "+"}</span>}</button>
             </div>
             </div>
