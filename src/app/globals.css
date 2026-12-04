@@ -193,3 +193,12 @@ dialog {overflow:auto;overscroll-behavior:contain}
   html {scroll-behavior:auto}
   *,*::before,*::after {transition:none!important;animation:none!important}
 }
+
+.purchase-row {display:flex;align-items:stretch;flex-wrap:wrap;gap:.55rem;margin-top:auto}
+.purchase-row .product-action {flex:1 1 8rem;min-width:0;width:auto;margin:0}
+.quantity {display:inline-flex;align-items:center;justify-content:space-between;gap:.15rem;border:1px solid #a5ada3;border-radius:999px;width:max-content;background:var(--paper);color:var(--forest);font-variant-numeric:tabular-nums}
+.quantity button {min-width:2.55rem;min-height:2.75rem;border:0;background:transparent;border-radius:999px;color:inherit;font-size:1.2rem;cursor:pointer}
+.quantity button:disabled {opacity:.35;cursor:default}
+.quantity span {min-width:1.25rem;text-align:center}
+.bag-inner .quantity {display:flex;margin:.45rem 0}
+.bag-inner li {grid-template-columns:minmax(2.5rem,4rem) minmax(0,1fr) auto}

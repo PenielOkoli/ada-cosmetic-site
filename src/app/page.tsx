@@ -4,13 +4,16 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { checkoutUrl, money, products } from "@/lib/catalog";
 
-import { availability, useInventory } from "@/lib/use-inventory";
+import { decodeBag, encodeBag } from "@/lib/bag";
+import { stockLimit, availability, useInventory } from "@/lib/use-inventory";
 
 const storageKey = "gardin-bag-v1";
 const bagEvent = "gardin-bag-updated";
+const ids = products.map(product => product.id);
 let savedBag = "";
+let memoryOnly = false;
 function readBag() {
-  try { return localStorage.getItem(storageKey) ?? savedBag; }
+  try { return memoryOnly ? savedBag : localStorage.getItem(storageKey) ?? ""; }
   catch { return savedBag; }
 }
 function subscribeBag(notify: () => void) {
@@ -21,14 +24,30 @@ function subscribeBag(notify: () => void) {
     window.removeEventListener(bagEvent, notify);
   };
 }
-function changeBag(id: string, add: boolean) {
-  const ids = new Set(readBag().split(",").filter(Boolean));
-  if (add) ids.add(id);
-  else ids.delete(id);
-  savedBag = [...ids].join(",");
-  try { localStorage.setItem(storageKey, savedBag); } catch { /* Available in memory for this visit. */ }
+function changeBag(id: string, delta: number | "remove", limit?: number) {
+  const lines = decodeBag(readBag(), ids);
+  const quantity = (lines[id] ?? 0) + (delta === "remove" ? 0 : delta);
+  if (delta === "remove" || quantity <= 0) delete lines[id];
+  else {
+    if (!Number.isSafeInteger(quantity) || (delta > 0 && limit !== undefined && quantity > limit)) return false;
+    lines[id] = quantity;
+  }
+  savedBag = encodeBag(lines);
+  try { localStorage.setItem(storageKey, savedBag); memoryOnly = false; } catch { memoryOnly = true; }
   window.dispatchEvent(new Event(bagEvent));
+  return true;
 }
+
+function Quantity({ name, value, max, onChange, disabled = false }: {
+  name: string; value: number; max?: number; onChange: (delta: number) => void; disabled?: boolean;
+}) {
+  return <div className="quantity" role="group" aria-label={"Quantity for " + name}>
+    <button type="button" aria-label={"Decrease quantity of " + name} disabled={disabled || value <= 1} onClick={() => onChange(-1)}>−</button>
+    <span aria-live="polite" aria-atomic="true">{value}</span>
+    <button type="button" aria-label={"Increase quantity of " + name} disabled={disabled || (max !== undefined && value >= max)} onClick={() => onChange(1)}>+</button>
+  </div>;
+}
+
 function Brand() {
   return <span className="wordmark">GARDIN<i>Cosmetics</i></span>;
 }
@@ -81,11 +100,14 @@ function CampaignFilm() {
 
 export default function Home() {
   const saved = useSyncExternalStore(subscribeBag, readBag, () => "");
-  const selected = products.filter(product => saved.split(",").includes(product.id));
+  const quantities = decodeBag(saved, ids);
+  const selected = products.filter(product => quantities[product.id]);
+  const count = selected.reduce((sum, p) => sum + quantities[p.id], 0);
+  const [picks, setPicks] = useState<Record<string, number>>({});
   const { snapshot, refresh } = useInventory();
   const [checking, setChecking] = useState(false);
-  const soldOut = selected.some(item => availability(snapshot, item.id) === "sold-out");
-  const subtotal = selected.filter(item => availability(snapshot, item.id) !== "sold-out").reduce((sum, product) => sum + product.price, 0);
+  const exceedsStock = selected.some(item => quantities[item.id] > (stockLimit(snapshot, item.id) ?? Infinity));
+  const subtotal = selected.reduce((sum, item) => sum + item.price * quantities[item.id], 0);
   const bag = useRef<HTMLDialogElement>(null);
   const [message, announce] = useState("");
 
@@ -112,7 +134,7 @@ export default function Home() {
         <a href="#top" aria-label="GARDIN Cosmetics home"><Brand /></a>
         <button className="bag-trigger" onClick={() => bag.current?.showModal()} aria-haspopup="dialog">
           <svg width="18" height="20" viewBox="0 0 20 22" fill="none" aria-hidden="true"><path d="M3 7h14l1 13H2L3 7Zm3 0V5a4 4 0 0 1 8 0v2" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round"/></svg>
-          Bag ({selected.length})
+          Bag ({count})
         </button>
       </nav>
     </header>
@@ -123,7 +145,10 @@ export default function Home() {
       <section ref={collection} id="collection" className="collection" aria-labelledby="collection-title">
         <div className="collection-heading"><h2 id="collection-title">The body collection</h2><span>3 products</span></div>
         <div className="product-grid">{products.map(product => {
-          const inBag = selected.some(item => item.id === product.id);
+          const label = product.name + " " + product.kind;
+          const limit = stockLimit(snapshot, product.id);
+          const remaining = limit === undefined ? undefined : Math.max(0, limit - (quantities[product.id] ?? 0));
+          const pick = Math.max(1, Math.min(picks[product.id] ?? 1, remaining ?? Infinity));
           const stock = availability(snapshot, product.id);
           const unavailable = stock === "sold-out";
           return <article key={product.id} className={unavailable ? "sold-out" : undefined}>
@@ -133,13 +158,18 @@ export default function Home() {
             <h3>{product.name}</h3>
             <p className="price"><span>{money(product.price)}</span> <s aria-label={"Original price " + money(product.original)}>{money(product.original)}</s></p>
             <p className="description">{product.details}</p>
-            {stock === "unknown" ? <a className="product-action" href={checkoutUrl([product.id])}>Check availability on Shopier</a> :
-            <button className="product-action" disabled={unavailable || stock === "pending"} aria-label={unavailable ? product.name + " " + product.kind + " is sold out" : (inBag ? "View bag for " : "Add to bag: ") + product.name + " " + product.kind} onClick={() => {
-              if (inBag) { bag.current?.showModal(); return; }
-              changeBag(product.id, true);
-              announce(product.name + " " + product.kind + " added to your bag.");
-              bag.current?.showModal();
-            }}><span>{unavailable ? "Sold out" : inBag ? "View bag" : "Add to bag"}</span>{!unavailable && <span aria-hidden="true">{inBag ? "✓" : "+"}</span>}</button>}
+            <div className="purchase-row">
+              {!unavailable && <Quantity name={label} value={pick} max={remaining} disabled={checking || remaining === 0}
+                onChange={delta => setPicks(previous => ({ ...previous, [product.id]: pick + delta }))} />}
+              <button className="product-action" disabled={unavailable || checking}
+                aria-label={unavailable ? label + " is sold out" : remaining === 0 ? "View bag for " + label : "Add to bag: " + label} onClick={() => {
+                  if (remaining !== 0 && changeBag(product.id, pick, limit)) {
+                    announce(pick + " × " + label + " added to your bag.");
+                    setPicks(previous => ({ ...previous, [product.id]: 1 }));
+                  }
+                  bag.current?.showModal();
+                }}><span>{unavailable ? "Sold out" : remaining === 0 ? "View bag" : "Add to bag"}</span>{!unavailable && <span aria-hidden="true">{remaining === 0 ? "✓" : "+"}</span>}</button>
+            </div>
             </div>
           </article>;
         })}</div>
@@ -163,21 +193,26 @@ export default function Home() {
         {selected.length ? <>
           <ul>{selected.map(item => <li key={item.id}>
             <Image src={"/images/" + item.photo + ".webp"} alt="" width={76} height={76}/>
-            <div><strong>{item.name}</strong><p>{item.kind}</p>{availability(snapshot, item.id) === "sold-out" && <p>Sold out · Back soon</p>}<button className="remove" aria-label={"Remove " + item.name + " " + item.kind} onClick={() => changeBag(item.id, false)}>Remove</button></div>
-            <span>{money(item.price)}</span>
+            <div><strong>{item.name}</strong><p>{item.kind}</p>
+              {availability(snapshot, item.id) === "sold-out" ? <p>Sold out · Back soon</p> :
+                <Quantity name={item.name + " " + item.kind} value={quantities[item.id]} max={stockLimit(snapshot, item.id)} disabled={checking}
+                  onChange={delta => changeBag(item.id, delta, stockLimit(snapshot, item.id))} />}
+              <button className="remove" disabled={checking} aria-label={"Remove " + item.name + " " + item.kind} onClick={() => changeBag(item.id, "remove")}>Remove</button>
+            </div>
+            <span>{money(item.price * quantities[item.id])}</span>
           </li>)}</ul>
           <p className="subtotal"><strong>Subtotal</strong><strong>{money(subtotal)}</strong></p>
-          <p className="handoff">Subtotal is for one of each. On Shopier, add your quantities to the basket to see shipping and complete payment.</p>
-          {soldOut && <p className="handoff" role="status">Remove the sold-out item to continue.</p>}
-          <button className="checkout" disabled={soldOut || checking || snapshot.mode === "pending"} onClick={async () => {
+          <p className="handoff">Shopier opens the products in your bag. Select the same quantities there to see shipping and pay.</p>
+          {exceedsStock && <p className="handoff" role="status">Stock has changed. Reduce the quantity or remove the sold-out item to continue.</p>}
+          <button className="checkout" disabled={exceedsStock || checking} onClick={async () => {
             setChecking(true);
             try {
-              const current = await refresh();
-              const ids = readBag().split(",").filter(Boolean);
-              const url = checkoutUrl(ids);
-              if (url && !ids.some(id => availability(current, id) === "sold-out")) window.location.assign(url);
+              const current = await refresh(true);
+              const lines = decodeBag(readBag(), ids);
+              const url = checkoutUrl(Object.keys(lines));
+              if (url && Object.entries(lines).every(([id, quantity]) => quantity <= (stockLimit(current, id) ?? Infinity))) window.location.assign(url);
             } finally { setChecking(false); }
-          }}>{checking ? "Checking availability…" : "Continue to Shopier"}</button>
+          }}>{checking ? "Checking availability…" : "Check out on Shopier"}</button>
         </> : <p className="empty">Your bag is empty.</p>}
         <button className="continue" onClick={() => {bag.current?.close();document.getElementById("collection")?.scrollIntoView();}}>Continue shopping</button>
       </div>
