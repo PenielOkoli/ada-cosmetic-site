@@ -17,3 +17,28 @@ export function stockReading(id: string, input: unknown): StockReading {
 export function productStock(id: string, product: unknown): Stock {
   return stockReading(id, product).status;
 }
+
+export type StockReply =
+  | { mode: "pending" | "shopier-checkout" }
+  | { mode: "live"; items: Inventory; quantities: Record<string, number>; checkedAt?: number };
+
+export type StockSnapshot = StockReply & { observedAt?: Record<string, number> };
+
+// Track observation times per product because an upstream response can be partial.
+export function reconcileStock(previous: StockSnapshot, incoming: StockReply): StockSnapshot {
+  if (incoming.mode !== "live") return previous.mode === "live" ? previous : incoming;
+  const existing = previous.mode === "live" ? previous : undefined;
+  const items = { ...existing?.items };
+  const quantities = { ...existing?.quantities };
+  const observedAt = { ...previous.observedAt };
+  const timestamp = incoming.checkedAt ?? 0;
+  for (const [id, status] of Object.entries(incoming.items)) {
+    if ((status !== "available" && status !== "sold-out") || timestamp < (observedAt[id] ?? 0)) continue;
+    items[id] = status;
+    observedAt[id] = timestamp;
+    if (status === "sold-out") quantities[id] = 0;
+    else if (Number.isSafeInteger(incoming.quantities[id]) && incoming.quantities[id] >= 0) quantities[id] = incoming.quantities[id];
+    else delete quantities[id];
+  }
+  return { mode: "live", items, quantities, observedAt };
+}
