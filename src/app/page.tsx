@@ -106,6 +106,8 @@ export default function Home() {
   const [picks, setPicks] = useState<Record<string, number>>({});
   const { snapshot, refresh, checkOnVisit } = useInventory();
   const [checking, setChecking] = useState(false);
+  const [bagNotice, setBagNotice] = useState("");
+  const checkoutAttempt = useRef(0);
   const exceedsStock = selected.some(item => quantities[item.id] > (stockLimit(snapshot, item.id) ?? Infinity));
   const subtotal = selected.reduce((sum, item) => sum + item.price * quantities[item.id], 0);
   const bag = useRef<HTMLDialogElement>(null);
@@ -126,6 +128,33 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
+  function cancelCheckout() {
+    checkoutAttempt.current++;
+    setChecking(false);
+    setBagNotice("");
+  }
+
+  async function checkBag(proceed: boolean) {
+    const attempt = ++checkoutAttempt.current;
+    const reviewedBag = saved;
+    setBagNotice("");
+    setChecking(true);
+    try {
+      const current = await refresh(true);
+      if (attempt !== checkoutAttempt.current || !bag.current?.open) return;
+      if (readBag() !== reviewedBag) {
+        setBagNotice("Your bag changed. Review the items and quantities before checking out.");
+        return;
+      }
+      const lines = decodeBag(reviewedBag, ids);
+      const overLimit = Object.entries(lines).some(([id, quantity]) => quantity > (stockLimit(current, id) ?? Infinity));
+      const url = checkoutUrl(Object.keys(lines));
+      if (proceed && url && !overLimit) window.location.assign(url);
+    } finally {
+      if (attempt === checkoutAttempt.current) setChecking(false);
+    }
+  }
+
   return <>
     <a className="skip" href="#collection">Skip to products</a>
     <header id="top">
@@ -144,6 +173,7 @@ export default function Home() {
 
       <section ref={collection} id="collection" className="collection" aria-labelledby="collection-title">
         <div className="collection-heading"><h2 id="collection-title">The body collection</h2><span>3 products</span></div>
+        <noscript><p className="handoff"><a className="editorial-link" href="https://www.shopier.com/gardincosmetics">Shop the collection on Shopier</a></p></noscript>
         <div className="product-grid">{products.map(product => {
           const label = product.name + " " + product.kind;
           const limit = stockLimit(snapshot, product.id);
@@ -188,13 +218,14 @@ export default function Home() {
     </main>
     <footer><Brand/><p>© 2026 GARDIN Cosmetics</p><a href="https://www.instagram.com/gardincosmetics/" rel="noreferrer" target="_blank">Instagram</a></footer>
     <div className="sr-only" role="status">{message}</div>
-    <dialog ref={bag} aria-labelledby="bag-title" onClick={event => { if (event.target === bag.current) bag.current.close(); }}>
+    <dialog ref={bag} onClose={cancelCheckout} aria-labelledby="bag-title" onClick={event => { if (event.target === bag.current) bag.current.close(); }}>
       <div className="bag-inner">
         <div className="bag-heading"><h2 id="bag-title">Your bag</h2><button className="close" aria-label="Close bag" onClick={() => bag.current?.close()}>×</button></div>
         {selected.length ? <>
           <ul>{selected.map(item => <li key={item.id}>
             <Image src={"/images/" + item.photo + ".webp"} alt="" width={76} height={76}/>
             <div><strong>{item.name}</strong><p>{item.kind}</p>
+              {quantities[item.id] > (stockLimit(snapshot, item.id) ?? Infinity) && availability(snapshot, item.id) !== "sold-out" && <p>Only {stockLimit(snapshot, item.id)} available.</p>}
               {availability(snapshot, item.id) === "sold-out" ? <p>Sold out · Back soon</p> :
                 <Quantity name={item.name + " " + item.kind} value={quantities[item.id]} max={stockLimit(snapshot, item.id)} disabled={checking}
                   onChange={delta => changeBag(item.id, delta, stockLimit(snapshot, item.id))} />}
@@ -204,16 +235,14 @@ export default function Home() {
           </li>)}</ul>
           <p className="subtotal"><strong>Subtotal</strong><strong>{money(subtotal)}</strong></p>
           <p className="handoff">Shopier opens the products in your bag. Select the same quantities there to see shipping and pay.</p>
-          {exceedsStock && <p className="handoff" role="status">Stock has changed. Reduce the quantity or remove the sold-out item to continue.</p>}
-          <button className="checkout" disabled={exceedsStock || checking} onClick={async () => {
-            setChecking(true);
-            try {
-              const current = await refresh(true);
-              const lines = decodeBag(readBag(), ids);
-              const url = checkoutUrl(Object.keys(lines));
-              if (url && Object.entries(lines).every(([id, quantity]) => quantity <= (stockLimit(current, id) ?? Infinity))) window.location.assign(url);
-            } finally { setChecking(false); }
-          }}>{checking ? "Checking availability…" : "Check out on Shopier"}</button>
+          {bagNotice && <p className="handoff" role="status">{bagNotice}</p>}
+          {exceedsStock && <div className="handoff">
+            <p role="status">Stock has changed. Reduce the quantity or remove the sold-out item to continue.</p>
+            <button className="remove" disabled={checking} onClick={() => void checkBag(false)}>Refresh availability</button>
+          </div>}
+          <button className="checkout" disabled={exceedsStock || checking} onClick={() => void checkBag(true)}>
+            {checking ? "Checking availability…" : "Check out on Shopier"}
+          </button>
         </> : <p className="empty">Your bag is empty.</p>}
         <button className="continue" onClick={() => {bag.current?.close();document.getElementById("collection")?.scrollIntoView();}}>Continue shopping</button>
       </div>

@@ -8,6 +8,7 @@ function snapshot(payload?: unknown, issue?: "access-denied" | "rate-limited" | 
   const entries = products.map(({ id }) => [id, stockReading(id, payload)] as const);
   return {
     mode: "live" as const,
+    checkedAt: Date.now(),
     ...(issue ? { issue } : {}),
     items: Object.fromEntries(entries.map(([id, reading]) => [id, reading.status])),
     quantities: Object.fromEntries(entries.filter(([, reading]) => reading.quantity !== undefined).map(([id, reading]) => [id, reading.quantity])),
