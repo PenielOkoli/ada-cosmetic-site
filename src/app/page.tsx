@@ -49,7 +49,7 @@ function Quantity({ name, value, max, onChange, disabled = false }: {
 }
 
 function Brand() {
-  return <span className="wordmark">GARDIN<i>Cosmetics</i></span>;
+  return <span className="wordmark">GARDIN<i>Body Care</i></span>;
 }
 
 function Campaign() {
@@ -160,7 +160,7 @@ export default function Home() {
     <header id="top">
       <nav aria-label="Main navigation">
         <a className="nav-shop" href="#collection">Shop<span className="nav-qualifier">&nbsp;body care</span></a>
-        <a href="#top" aria-label="GARDIN Cosmetics home"><Brand /></a>
+        <a href="#top" aria-label="GARDIN Body Care home"><Brand /></a>
         <button className="bag-trigger" onClick={() => { bag.current?.showModal(); checkOnVisit(); }} aria-haspopup="dialog">
           <svg width="18" height="20" viewBox="0 0 20 22" fill="none" aria-hidden="true"><path d="M3 7h14l1 13H2L3 7Zm3 0V5a4 4 0 0 1 8 0v2" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round"/></svg>
           Bag ({count})
@@ -216,7 +216,7 @@ export default function Home() {
         </div>
       </section>
     </main>
-    <footer><Brand/><p>© 2026 GARDIN Cosmetics</p><a href="https://www.instagram.com/gardincosmetics/" rel="noreferrer" target="_blank">Instagram</a></footer>
+    <footer><Brand/><p>© 2026 GARDIN Body Care</p><a href="https://www.instagram.com/gardin_bodycare/" rel="noreferrer" target="_blank">Instagram</a></footer>
     <div className="sr-only" role="status">{message}</div>
     <dialog ref={bag} onClose={cancelCheckout} aria-labelledby="bag-title" onClick={event => { if (event.target === bag.current) bag.current.close(); }}>
       <div className="bag-inner">
