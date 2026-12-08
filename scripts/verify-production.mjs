@@ -39,7 +39,7 @@ try {
   assert.equal(page.headers.get("strict-transport-security"), "max-age=31536000");
   assert.equal(page.headers.get("x-powered-by"), null);
   assert.match(page.headers.get("cache-control"), /no-store/);
-  for (const label of ["The body collection", "Honey Milk", "Baked Vanilla", "Rejuvenating Body Oil", "₺399", "₺255", "Add to bag"]) assert.ok(html.includes(label), label);
+  for (const label of ["The body collection", "Honey Milk", "Baked Vanilla", "Rejuvenating Body Oil", "₺349", "₺255", "Add to bag"]) assert.ok(html.includes(label), label);
   assert.doesNotMatch(html, /coming soon|join the waitlist|30th Oct, 2026/i);
   assert.ok(html.includes("https://fonts.googleapis.com/css2?family=DM+Sans"), "Brand font stylesheet must survive production bundling");
   assert.ok(html.includes("family=Playfair+Display"));
