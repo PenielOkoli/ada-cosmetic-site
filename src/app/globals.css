@@ -65,7 +65,7 @@ body:has(dialog[open]) {overflow:hidden}
 .close {min-width:44px;min-height:44px;font-size:1.8rem}
 .bag-inner ul {padding:0;list-style:none}
 .bag-inner li {display:grid;grid-template-columns:4rem 1fr auto;align-items:center;gap:.8rem;padding:1rem 0;border-bottom:1px solid #d9dbcf}
-.bag-inner li img {width:4rem}
+.bag-inner li img {width:4rem;height:4rem;object-fit:contain}
 .bag-inner li p,.handoff {font-size:.9rem;color:#535d54}
 .remove {font-size:.82rem;text-decoration:underline;text-underline-offset:.2em}
 .subtotal {margin:1.35rem 0 .5rem;font-size:1.1rem}

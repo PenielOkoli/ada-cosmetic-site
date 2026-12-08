@@ -12,7 +12,7 @@ export function useInventory() {
       const response = await fetch(checkout ? "/api/inventory?checkout=1" : "/api/inventory", { cache: "no-store", signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error("Stock check failed");
       const data = await response.json();
-      result = data.mode === "shopier-checkout" ? { mode: "shopier-checkout" } : { mode: "live", items: data.items ?? {}, quantities: data.quantities ?? {}, checkedAt: data.checkedAt };
+      result = data.mode === "shopier-checkout" ? { mode: "shopier-checkout" } : { mode: "live", items: data.items ?? {}, quantities: data.quantities ?? {}, checkedAt: data.checkedAt, details: data.details };
     } catch {
       result = { mode: "live", items: {}, quantities: {} };
     }

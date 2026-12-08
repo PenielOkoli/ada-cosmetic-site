@@ -4,7 +4,7 @@ const nextConfig = {
   productionBrowserSourceMaps: false,
   images: {
     localPatterns: [{ pathname: "/images/**", search: "" }],
-    remotePatterns: [],
+    remotePatterns: [{ protocol: "https", hostname: "cdn.shopier.app", port: "", pathname: "/**" }],
     dangerouslyAllowSVG: false,
     dangerouslyAllowLocalIP: false,
     maximumRedirects: 0,
