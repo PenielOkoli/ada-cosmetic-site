@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { checkoutUrl, money, products } from "@/lib/catalog";
+import { checkoutUrl, money, products as catalog } from "@/lib/catalog";
 
 import { decodeBag, encodeBag } from "@/lib/bag";
 import { stockLimit, availability, useInventory } from "@/lib/use-inventory";
 
 const storageKey = "gardin-bag-v1";
 const bagEvent = "gardin-bag-updated";
-const ids = products.map(product => product.id);
+const ids = catalog.map(product => product.id);
 let savedBag = "";
 let memoryOnly = false;
 function readBag() {
@@ -101,10 +101,21 @@ function CampaignFilm() {
 export default function Home() {
   const saved = useSyncExternalStore(subscribeBag, readBag, () => "");
   const quantities = decodeBag(saved, ids);
+  const { snapshot, refresh, checkOnVisit } = useInventory();
+  const [failedPhotos, setFailedPhotos] = useState<Record<string, string>>({});
+  const products = catalog.map(base => {
+    const live = snapshot.mode === "live" ? snapshot.details?.[base.id] : undefined;
+    const fallback = "/images/" + base.photo + ".webp";
+    const photo = live?.image && failedPhotos[base.id] !== live.image ? live.image : fallback;
+    return { ...base, ...live?.pricing, name: live?.title ?? base.name, label: live?.title ?? (base.name + " " + base.kind),
+      details: live?.description ?? base.details, photo, fallback };
+  });
+  function photoFailed(item: typeof products[number]) {
+    if (item.photo !== item.fallback) setFailedPhotos(previous => ({ ...previous, [item.id]: item.photo }));
+  }
   const selected = products.filter(product => quantities[product.id]);
   const count = selected.reduce((sum, p) => sum + quantities[p.id], 0);
   const [picks, setPicks] = useState<Record<string, number>>({});
-  const { snapshot, refresh, checkOnVisit } = useInventory();
   const [checking, setChecking] = useState(false);
   const [bagNotice, setBagNotice] = useState("");
   const checkoutAttempt = useRef(0);
@@ -147,6 +158,13 @@ export default function Home() {
         return;
       }
       const lines = decodeBag(reviewedBag, ids);
+      if (proceed && current.mode === "live" && selected.some(item => {
+        const pricing = current.details?.[item.id]?.pricing;
+        return pricing && pricing.price !== item.price;
+      })) {
+        setBagNotice("A price changed on Shopier. Review your updated subtotal before checking out.");
+        return;
+      }
       const overLimit = Object.entries(lines).some(([id, quantity]) => quantity > (stockLimit(current, id) ?? Infinity));
       const url = checkoutUrl(Object.keys(lines));
       if (proceed && url && !overLimit) window.location.assign(url);
@@ -175,18 +193,18 @@ export default function Home() {
         <div className="collection-heading"><h2 id="collection-title">The body collection</h2><span>3 products</span></div>
         <noscript><p className="handoff"><a className="editorial-link" href="https://www.shopier.com/gardincosmetics">Shop the collection on Shopier</a></p></noscript>
         <div className="product-grid">{products.map(product => {
-          const label = product.name + " " + product.kind;
+          const label = product.label;
           const limit = stockLimit(snapshot, product.id);
           const remaining = limit === undefined ? undefined : Math.max(0, limit - (quantities[product.id] ?? 0));
           const pick = Math.max(1, Math.min(picks[product.id] ?? 1, remaining ?? Infinity));
           const stock = availability(snapshot, product.id);
           const unavailable = stock === "sold-out";
           return <article key={product.id} className={unavailable ? "sold-out" : undefined}>
-            <div className="product-photo"><Image src={"/images/" + product.photo + ".webp"} alt={product.name + " " + product.kind} fill sizes="(min-width: 1000px) 30vw, (min-width: 600px) 39vw, 92vw" />{unavailable && <span className="stock-note">Back soon</span>}</div>
+            <div className="product-photo"><Image src={product.photo} onError={() => photoFailed(product)} alt={label} fill sizes="(min-width: 1000px) 30vw, (min-width: 600px) 39vw, 92vw" />{unavailable && <span className="stock-note">Back soon</span>}</div>
             <div className="product-copy">
             <p className="type">{product.kind}{product.size && " · " + product.size}</p>
             <h3>{product.name}</h3>
-            <p className="price"><span>{money(product.price)}</span> <s aria-label={"Original price " + money(product.original)}>{money(product.original)}</s></p>
+            <p className="price"><span>{money(product.price)}</span> {product.original > product.price && <s aria-label={"Original price " + money(product.original)}>{money(product.original)}</s>}</p>
             <p className="description">{product.details}</p>
             <div className="purchase-row">
               {!unavailable && <Quantity name={label} value={pick} max={remaining} disabled={checking || remaining === 0}
@@ -223,11 +241,11 @@ export default function Home() {
         <div className="bag-heading"><h2 id="bag-title">Your bag</h2><button className="close" aria-label="Close bag" onClick={() => bag.current?.close()}>×</button></div>
         {selected.length ? <>
           <ul>{selected.map(item => <li key={item.id}>
-            <Image src={"/images/" + item.photo + ".webp"} alt="" width={76} height={76}/>
+            <Image src={item.photo} onError={() => photoFailed(item)} alt="" width={76} height={76}/>
             <div><strong>{item.name}</strong><p>{item.kind}</p>
               {quantities[item.id] > (stockLimit(snapshot, item.id) ?? Infinity) && availability(snapshot, item.id) !== "sold-out" && <p>Only {stockLimit(snapshot, item.id)} available.</p>}
               {availability(snapshot, item.id) === "sold-out" ? <p>Sold out · Back soon</p> :
-                <Quantity name={item.name + " " + item.kind} value={quantities[item.id]} max={stockLimit(snapshot, item.id)} disabled={checking}
+                <Quantity name={item.label} value={quantities[item.id]} max={stockLimit(snapshot, item.id)} disabled={checking}
                   onChange={delta => changeBag(item.id, delta, stockLimit(snapshot, item.id))} />}
               <button className="remove" disabled={checking} aria-label={"Remove " + item.name + " " + item.kind} onClick={() => changeBag(item.id, "remove")}>Remove</button>
             </div>

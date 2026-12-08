@@ -1,3 +1,5 @@
+import type { ProductDetails } from "./product-details";
+
 export type Stock = "available" | "sold-out" | "unknown";
 export type Inventory = Record<string, Stock>;
 type StockReading = { status: Stock; quantity?: number };
@@ -20,9 +22,9 @@ export function productStock(id: string, product: unknown): Stock {
 
 export type StockReply =
   | { mode: "pending" | "shopier-checkout" }
-  | { mode: "live"; items: Inventory; quantities: Record<string, number>; checkedAt?: number };
+  | { mode: "live"; items: Inventory; quantities: Record<string, number>; checkedAt?: number; details?: Record<string, ProductDetails> };
 
-export type StockSnapshot = StockReply & { observedAt?: Record<string, number> };
+export type StockSnapshot = StockReply & { observedAt?: Record<string, number>; detailsAt?: Record<string, number> };
 
 // Track observation times per product because an upstream response can be partial.
 export function reconcileStock(previous: StockSnapshot, incoming: StockReply): StockSnapshot {
@@ -40,5 +42,12 @@ export function reconcileStock(previous: StockSnapshot, incoming: StockReply): S
     else if (Number.isSafeInteger(incoming.quantities[id]) && incoming.quantities[id] >= 0) quantities[id] = incoming.quantities[id];
     else delete quantities[id];
   }
-  return { mode: "live", items, quantities, observedAt };
+  const details = { ...existing?.details };
+  const detailsAt = { ...previous.detailsAt };
+  for (const [id, update] of Object.entries(incoming.details ?? {})) {
+    if (timestamp < (detailsAt[id] ?? 0)) continue;
+    details[id] = { ...details[id], ...update };
+    detailsAt[id] = timestamp;
+  }
+  return { mode: "live", items, quantities, observedAt, details, detailsAt };
 }
