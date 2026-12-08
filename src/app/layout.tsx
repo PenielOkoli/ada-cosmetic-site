@@ -4,9 +4,28 @@ import "./globals.css";
 // Request-specific CSP nonces require dynamic HTML, not a static cached page.
 export const dynamic = "force-dynamic";
 
+const title = "GARDIN Body Care | Body Butters & Body Oil";
+const description = "Shop Baked Vanilla and Honey Milk body butters and golden shimmer body oil.";
+const preview = {
+  url: "https://gardinbodycare.com/images/gardin-body-care-share.jpg",
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
+  alt: "GARDIN Body Care wordmark beside two smiling campaign models",
+};
+
 export const metadata: Metadata = {
-  title: "GARDIN Body Care | Body Butters & Body Oil",
-  description: "Shop Baked Vanilla and Honey Milk body butters and Baked Vanilla body oil. Checkout with Shopier.",
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    siteName: "GARDIN Body Care",
+    url: "https://gardinbodycare.com/",
+    title,
+    description,
+    images: [preview],
+  },
+  twitter: { card: "summary_large_image", title, description, images: [preview] },
   icons: {
     icon: "/icon.svg?v=gc-leaf-pink-ffa2b9",
     shortcut: "/icon.svg?v=gc-leaf-pink-ffa2b9",
