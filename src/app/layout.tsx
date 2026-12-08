@@ -5,7 +5,7 @@ import "./globals.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "GARDIN Cosmetics | Body Butters & Body Oil",
+  title: "GARDIN Body Care | Body Butters & Body Oil",
   description: "Shop Baked Vanilla and Honey Milk body butters and Baked Vanilla body oil. Checkout with Shopier.",
   icons: {
     icon: "/icon.svg?v=gc-leaf-pink-ffa2b9",
