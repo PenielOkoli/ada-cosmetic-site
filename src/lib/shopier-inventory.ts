@@ -53,12 +53,12 @@ function sharedRead() {
 
 // Browsing uses a shared snapshot. A signed notification expires it immediately.
 // The separate short checkout window is shared across buyers and never uses the browsing TTL.
-const browsing = unstable_cache(sharedRead, ["gardin-catalog-browsing-v3"], { tags: [inventoryTag], revalidate: 300 });
+const browsing = unstable_cache(sharedRead, ["gardin-catalog-browsing-v4"], { tags: [inventoryTag], revalidate: 300 });
 const checkout = unstable_cache(async (windowStart: number) => {
   // Include the time window in the cache key to give payment checks a hard freshness bound.
   void windowStart;
   return sharedRead();
-}, ["gardin-catalog-checkout-v3"], { tags: [inventoryTag], revalidate: 10 });
+}, ["gardin-catalog-checkout-v4"], { tags: [inventoryTag], revalidate: 10 });
 
 export async function inventory(atCheckout: boolean) {
   if (!process.env.SHOPIER_ACCESS_TOKEN) return { mode: "shopier-checkout" as const };

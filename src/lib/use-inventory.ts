@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { reconcileStock, type StockReply, type StockSnapshot } from "./stock";
+import { fallbackStock, reconcileStock, type StockReply, type StockSnapshot } from "./stock";
 
 export function useInventory() {
   const [snapshot, setSnapshot] = useState<StockSnapshot>({ mode: "pending" });
@@ -43,8 +43,10 @@ export function useInventory() {
 }
 
 export function availability(snapshot: StockSnapshot, id: string) {
-  if (snapshot.mode === "live") return snapshot.items[id] ?? "unknown";
-  return snapshot.mode;
+  const status = snapshot.mode === "live" ? snapshot.items[id] : undefined;
+  if (status === "available" || status === "sold-out") return status;
+  if (fallbackStock(id).status === "sold-out") return "sold-out";
+  return snapshot.mode === "live" ? "unknown" : snapshot.mode;
 }
 
 export function stockLimit(snapshot: StockSnapshot, id: string) {
