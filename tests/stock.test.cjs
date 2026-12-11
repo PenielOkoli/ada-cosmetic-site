@@ -17,11 +17,11 @@ test("unrecognized products and responses cannot claim a stock state", () => {
   }
 });
 
-test("the confirmed oil sellout survives a missed reading and releases on a Shopier restock", () => {
+test("oil has no manual sale restriction and follows confirmed Shopier stock", () => {
   const oil = "53086867";
   for (const payload of [undefined, [], { data: [{ id: oil }] }]) {
-    assert.deepEqual(stockReading(oil, payload), { status: "sold-out", quantity: 0 });
+    assert.deepEqual(stockReading(oil, payload), { status: "unknown" });
   }
   assert.deepEqual(stockReading(oil, { data: [{ id: oil, stockQuantity: 3 }] }), { status: "available", quantity: 3 });
-  assert.equal(stockReading(id, undefined).status, "unknown");
+  assert.deepEqual(stockReading(oil, { data: [{ id: oil, stockQuantity: 0 }] }), { status: "sold-out", quantity: 0 });
 });
