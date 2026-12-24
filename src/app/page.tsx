@@ -202,7 +202,7 @@ export default function Home() {
           return <article key={product.id} className={unavailable ? "sold-out" : undefined}>
             <div className="product-photo"><Image src={product.photo} quality={85} onError={() => photoFailed(product)} alt={label} fill sizes="(min-width: 1000px) 30vw, (min-width: 600px) 39vw, 92vw" />{unavailable && <span className="stock-note">Back soon</span>}</div>
             <div className="product-copy">
-            <p className="type">{product.kind}{product.size && " · " + product.size}</p>
+            <p className="type">{product.kind}{product.size && " · " + product.size}{product.freeShipping && " · Free shipping"}</p>
             <h3>{product.name}</h3>
             <p className="price"><span>{money(product.price)}</span> {product.original > product.price && <s aria-label={"Original price " + money(product.original)}>{money(product.original)}</s>}</p>
             <p className="description">{product.details}</p>
