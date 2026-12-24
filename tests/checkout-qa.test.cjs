@@ -28,17 +28,17 @@ test("partial replies retain each product's last confirmed quantity independentl
   assert.equal(reconcileStock(third, reply(400, { a: "available" })).quantities.a, undefined);
 });
 
-test("all seven catalog combinations resolve to the exact GARDIN products, in either order", () => {
+test("all catalog combinations resolve to the exact GARDIN products, in either order", () => {
   const ids = products.map(p => p.id);
   assert.equal(checkoutUrl([]), undefined);
-  for (let mask = 1; mask < 8; mask++) {
+  for (let mask = 1; mask < 2 ** ids.length; mask++) {
     const selected = ids.filter((_, i) => mask & (1 << i));
     const url = new URL(checkoutUrl(selected));
     assert.equal(url.origin, "https://www.shopier.com");
     assert.equal(checkoutUrl([...selected].reverse()), url.href);
-    if (selected.length === 1) assert.equal(url.pathname, "/gardincosmetics/" + selected[0]);
+    if (selected.length === 1) assert.equal(url.pathname, "/gardinbodycare/" + selected[0]);
     else {
-      assert.equal(url.pathname, "/gardincosmetics");
+      assert.equal(url.pathname, "/gardinbodycare");
       assert.deepEqual(Buffer.from(url.searchParams.get("products"), "base64").toString().split("_").sort(), selected.sort());
     }
   }

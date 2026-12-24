@@ -5,7 +5,7 @@ import "./globals.css";
 export const dynamic = "force-dynamic";
 
 const title = "GARDIN Body Care | Body Butters & Body Oil";
-const description = "Shop Baked Vanilla and Honey Milk body butters and golden shimmer body oil.";
+const description = "Shop cocoa and pure shea butters, Baked Vanilla and Honey Milk body butters, and Rejuvenating Vanilla Body Oil.";
 const preview = {
   url: "https://gardinbodycare.com/images/gardin-body-care-share.jpg",
   width: 1200,

@@ -3,12 +3,12 @@
 param([switch]$Direct)
 
 $ErrorActionPreference = 'Stop'
-$store = 'https://www.gardincosmetics.com'
+$store = 'https://gardinbodycare.com'
 $callback = "$store/api/shopier/notifications"
 $api = 'https://api.shopier.com/v1'
 $scope = 'penielokolis-projects'
 $project = 'gardin-cosmetics'
-$ids = @('53087027', '53085814', '53086867')
+$ids = @('53087027', '53085814', '53086867', '54443832', '54443736')
 $events = [ordered]@{
     'product.updated' = 'SHOPIER_PRODUCT_WEBHOOK_TOKEN'
     'order.created' = 'SHOPIER_ORDER_WEBHOOK_TOKEN'
@@ -131,7 +131,7 @@ try {
         $knownTokens[$eventName] = $hook.token
         Write-Host "$eventName registered and its signing key saved in Vercel."
     }
-    $release = Vercel-Json '/v13/deployments/www.gardincosmetics.com'
+    $release = Vercel-Json '/v13/deployments/gardinbodycare.com'
     if ($release.projectId -ne $projectId -or $release.target -ne 'production' -or -not $release.id) { throw 'Could not identify the active GARDIN production deployment.' }
     if ($Direct) {
         Write-Host 'Waiting for Vercel to publish the current GARDIN release with the new settings...'
@@ -141,7 +141,7 @@ try {
         do {
             $status = Vercel-Json ("/v13/deployments/" + $newRelease.id)
             if ($status.readyState -in @('ERROR', 'CANCELED')) { throw "Vercel deployment ended in $($status.readyState)." }
-            if ($status.readyState -eq 'READY' -and (Vercel-Json '/v13/deployments/www.gardincosmetics.com').id -eq $newRelease.id) { break }
+            if ($status.readyState -eq 'READY' -and (Vercel-Json '/v13/deployments/gardinbodycare.com').id -eq $newRelease.id) { break }
             if ([DateTime]::UtcNow -ge $deadline) { throw 'Vercel has not confirmed the new live deployment yet. Check the GARDIN deployment dashboard.' }
             Start-Sleep -Seconds 5
         } while ($true)
@@ -171,7 +171,7 @@ try {
         }
         Write-Host "$($item.title): $expected"
     }
-    Write-Host 'Verified GARDIN production stock for all three products.'
+    Write-Host 'Verified GARDIN production stock for all five products.'
 } finally {
     $secret.Dispose()
     $pat = $null
