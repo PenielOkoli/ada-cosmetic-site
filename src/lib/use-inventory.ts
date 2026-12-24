@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { products } from "./catalog";
 import { reconcileStock, type StockReply, type StockSnapshot } from "./stock";
 
 export function useInventory() {
@@ -48,5 +49,6 @@ export function availability(snapshot: StockSnapshot, id: string) {
 
 export function stockLimit(snapshot: StockSnapshot, id: string) {
   if (availability(snapshot, id) === "sold-out") return 0;
-  return snapshot.mode === "live" ? snapshot.quantities[id] : undefined;
+  if (snapshot.mode === "live" && snapshot.items[id] === "available") return snapshot.quantities[id];
+  return products.find(product => product.id === id)?.lastKnownQuantity;
 }

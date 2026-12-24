@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { checkoutUrl, money, products as catalog } from "@/lib/catalog";
+import { checkoutUrl, shopierStore, money, products as catalog } from "@/lib/catalog";
 
 import { decodeBag, encodeBag } from "@/lib/bag";
 import { stockLimit, availability, useInventory } from "@/lib/use-inventory";
@@ -61,7 +61,7 @@ function Campaign() {
     <div className="campaign-copy">
       <p className="kicker">Gourmand body care</p>
       <h1 id="campaign-title">A little care.<br/><em>A little sweetness.</em></h1>
-      <p className="intro">Meet our rich body butters and golden shimmer oil, scented with warm vanilla.</p>
+      <p className="intro">Explore rich cocoa and shea butters, warm vanilla scents and golden shimmer oil.</p>
       <a className="shop-button" href="#collection">Shop the collection</a>
     </div>
   </section>;
@@ -190,8 +190,8 @@ export default function Home() {
       <Campaign />
 
       <section ref={collection} id="collection" className="collection" aria-labelledby="collection-title">
-        <div className="collection-heading"><h2 id="collection-title">The body collection</h2><span>3 products</span></div>
-        <noscript><p className="handoff"><a className="editorial-link" href="https://www.shopier.com/gardincosmetics">Shop the collection on Shopier</a></p></noscript>
+        <div className="collection-heading"><h2 id="collection-title">The body collection</h2><span>{products.length} products</span></div>
+        <noscript><p className="handoff"><a className="editorial-link" href={shopierStore}>Shop the collection on Shopier</a></p></noscript>
         <div className="product-grid">{products.map(product => {
           const label = product.label;
           const limit = stockLimit(snapshot, product.id);
@@ -200,7 +200,7 @@ export default function Home() {
           const stock = availability(snapshot, product.id);
           const unavailable = stock === "sold-out";
           return <article key={product.id} className={unavailable ? "sold-out" : undefined}>
-            <div className="product-photo"><Image src={product.photo} onError={() => photoFailed(product)} alt={label} fill sizes="(min-width: 1000px) 30vw, (min-width: 600px) 39vw, 92vw" />{unavailable && <span className="stock-note">Back soon</span>}</div>
+            <div className="product-photo"><Image src={product.photo} quality={85} onError={() => photoFailed(product)} alt={label} fill sizes="(min-width: 1000px) 30vw, (min-width: 600px) 39vw, 92vw" />{unavailable && <span className="stock-note">Back soon</span>}</div>
             <div className="product-copy">
             <p className="type">{product.kind}{product.size && " · " + product.size}</p>
             <h3>{product.name}</h3>

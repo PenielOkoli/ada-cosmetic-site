@@ -8,6 +8,7 @@ const nextConfig = {
     dangerouslyAllowSVG: false,
     dangerouslyAllowLocalIP: false,
     maximumRedirects: 0,
+    qualities: [75, 85],
     formats: ["image/webp"],
   },
   async headers() {
